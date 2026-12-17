@@ -3,6 +3,8 @@ import {
   Box,
   Button,
   CircularProgress,
+  Dialog,
+  DialogTitle,
   Divider,
   Grid,
   IconButton,
@@ -45,6 +47,7 @@ export default function BookDetailPage() {
 
   const book = data?.book;
 
+  const [confirmCoverDeleteOpen, setConfirmCoverDeleteOpen] = useState(false);
   const [coverDeleteLoading, setCoverDeleteLoading] = useState(false);
   const [coverDeleteError, setCoverDeleteError] = useState<string | null>(null);
 
@@ -85,6 +88,7 @@ export default function BookDetailPage() {
       setCoverDeleteError(msg ?? "Failed to delete cover");
     } finally {
       setCoverDeleteLoading(false);
+      setConfirmCoverDeleteOpen(false);
     }
   };
 
@@ -132,6 +136,41 @@ export default function BookDetailPage() {
         <title>Staff - Book Details - {LIBRARY_NAME}</title>
       </Head>
       <Box>
+        <Dialog
+          open={confirmCoverDeleteOpen}
+          onClose={() => setConfirmCoverDeleteOpen(false)}
+        >
+          <DialogTitle>Delete Cover</DialogTitle>
+          <Box sx={{ p: 3, pt: 0 }}>
+            <Typography gutterBottom>
+              Are you sure you want to delete the cover for &quot;{book.title}
+              &quot;? This cannot be undone.
+            </Typography>
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: 2,
+                mt: 2,
+              }}
+            >
+              <Button
+                onClick={() => setConfirmCoverDeleteOpen(false)}
+                disabled={coverDeleteLoading}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="contained"
+                color="error"
+                onClick={handleDeleteCover}
+                disabled={coverDeleteLoading}
+              >
+                {coverDeleteLoading ? "Deleting..." : "Delete"}
+              </Button>
+            </Box>
+          </Box>
+        </Dialog>
         <CreateCopyDialog
           open={copyDialogOpen}
           handleClose={() => setCopyDialogOpen(false)}
@@ -157,7 +196,7 @@ export default function BookDetailPage() {
                     color="error"
                     fullWidth
                     sx={{ mt: 2 }}
-                    onClick={handleDeleteCover}
+                    onClick={() => setConfirmCoverDeleteOpen(true)}
                     disabled={coverDeleteLoading}
                   >
                     {coverDeleteLoading ? "Deleting..." : "Delete Cover"}

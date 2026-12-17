@@ -10,7 +10,7 @@ const escapeCsvValue = (value: CsvValue) => {
       : Array.isArray(value)
         ? value.join("; ")
         : String(value);
-  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  return /[",;\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 
 export const toCsv = (

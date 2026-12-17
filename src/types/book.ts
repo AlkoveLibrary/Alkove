@@ -188,6 +188,11 @@ export type TransactionsPerWeek = {
   count: number;
 }[];
 
+export type UsersByTransactionCount = {
+  transactions: number;
+  users: number;
+}[];
+
 export type BookRequestWithUser = BookRequest & {
   user: {
     first_name: string;

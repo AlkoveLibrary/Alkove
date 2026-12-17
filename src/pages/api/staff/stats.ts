@@ -13,6 +13,7 @@ import {
   TransactionsPerWeek,
   BooksByAuthor,
   BooksByPopularity,
+  UsersByTransactionCount,
 } from "types/book";
 import { createEventLog } from "util/create-event-log";
 import { EventAction } from "@prisma/client";
@@ -269,6 +270,32 @@ export default requestHandler({
       }
     }
 
+    const userTransactionCounts = new Map<string, number>();
+    transactions.forEach(({ user_id }) => {
+      userTransactionCounts.set(
+        user_id,
+        (userTransactionCounts.get(user_id) ?? 0) + 1,
+      );
+    });
+
+    const usersPerTransactionCount = new Map<number, number>();
+    let maxTransactions = 0;
+    userTransactionCounts.forEach((count) => {
+      usersPerTransactionCount.set(
+        count,
+        (usersPerTransactionCount.get(count) ?? 0) + 1,
+      );
+      maxTransactions = Math.max(maxTransactions, count);
+    });
+
+    const usersByTransactionCount: UsersByTransactionCount = Array.from(
+      { length: maxTransactions },
+      (_, index) => ({
+        transactions: index + 1,
+        users: usersPerTransactionCount.get(index + 1) ?? 0,
+      }),
+    );
+
     return {
       booksPerInterval,
       booksWithYearCount: booksWithYear.length,
@@ -279,6 +306,8 @@ export default requestHandler({
       transactionsPerWeek,
       booksByAuthor,
       booksByPopularity,
+      uniqueTransactionUserCount: userTransactionCounts.size,
+      usersByTransactionCount,
     };
   },
 });

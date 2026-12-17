@@ -15,6 +15,7 @@ import {
   TransactionsPerWeek,
   BooksByAuthor,
   BooksByPopularity,
+  UsersByTransactionCount,
 } from "types/book";
 import BooksPerYearChart from "components/chart/BooksPerYearChart";
 import BooksByGenreChart from "components/chart/BooksByGenreChart";
@@ -24,6 +25,7 @@ import TransactionsByAuthorChart from "components/chart/TransactionsByAuthorChar
 import TransactionsByWeekChart from "components/chart/TransactionsByWeekChart";
 import BooksByAuthorChart from "components/chart/BooksByAuthorChart";
 import BooksByPopularityTable from "components/chart/BooksByPopularityTable";
+import UsersByTransactionCountChart from "components/chart/UsersByTransactionCountChart";
 
 export default function Stats() {
   const router = useRouter();
@@ -38,6 +40,8 @@ export default function Stats() {
     transactionsPerWeek: TransactionsPerWeek;
     booksByAuthor: BooksByAuthor;
     booksByPopularity: BooksByPopularity;
+    uniqueTransactionUserCount: number;
+    usersByTransactionCount: UsersByTransactionCount;
   }>("staff/stats");
 
   const genreColors = new Map<string, string>();
@@ -98,6 +102,10 @@ export default function Stats() {
             />
             <BooksCheckedOutChart data={data.booksCheckedOutBreakdown} />
             <TransactionsByWeekChart data={data.transactionsPerWeek} />
+            <UsersByTransactionCountChart
+              data={data.usersByTransactionCount}
+              uniqueUserCount={data.uniqueTransactionUserCount}
+            />
             <BooksByAuthorChart
               data={data.booksByAuthor}
               authorColors={authorColors}
