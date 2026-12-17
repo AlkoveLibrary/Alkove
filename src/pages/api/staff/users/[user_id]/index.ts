@@ -100,7 +100,8 @@ export default requestHandler({
 
     const body = validateBody(req.body, updateUserSchema);
 
-    const lowerCaseEmail = body.email?.toLowerCase();
+    const lowerCaseEmail =
+      body.email === null ? null : body.email?.toLowerCase();
 
     const existingUser = await getUserById(user_id);
     if (!existingUser) {

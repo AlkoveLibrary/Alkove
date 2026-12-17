@@ -36,7 +36,8 @@ export default requestHandler({
 
     const body = validateBody(req.body, adminUpdateUserSchema);
 
-    const lowerCaseEmail = body.email?.toLowerCase();
+    const lowerCaseEmail =
+      body.email === null ? null : body.email?.toLowerCase();
 
     const existingUser = await getUserById(user_id);
     if (!existingUser) {
@@ -70,6 +71,12 @@ export default requestHandler({
       !existingUser.auth_id &&
       (body.role_id === ROLE_IDS.STAFF || body.role_id === ROLE_IDS.ADMIN)
     ) {
+      if (!lowerCaseEmail) {
+        throw new Error(ErrorType.BAD_REQUEST, {
+          cause: "Email is required for non-user roles",
+        });
+      }
+
       auth_id = randomUUID();
 
       const mfaEnabled = MANDATORY_MFA_ROLES.includes(body.role_id);

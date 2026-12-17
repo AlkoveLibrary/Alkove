@@ -13,7 +13,7 @@ import { ROLE_IDS } from "constants/roles";
 import { Formik, Form } from "formik";
 import { useSnackbar } from "notistack";
 import { adminCreateUserRequest, adminUpdateUserRequest } from "requests/user";
-import { adminCreateUserSchema } from "schema/user";
+import { adminCreateUserSchema, adminUpdateUserSchema } from "schema/user";
 import useSWR from "swr";
 
 interface CreateUserDialogProps {
@@ -55,7 +55,9 @@ export default function AdminUserDialog({
       <DialogTitle>{editMode ? "Edit User" : "Create User"}</DialogTitle>
       <Formik
         initialValues={initialValues}
-        validationSchema={adminCreateUserSchema}
+        validationSchema={
+          editMode ? adminUpdateUserSchema : adminCreateUserSchema
+        }
         onSubmit={async (values, { setSubmitting, resetForm, setStatus }) => {
           try {
             if (user) {

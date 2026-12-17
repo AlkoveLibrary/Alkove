@@ -55,6 +55,9 @@ export default function UserDetailPage() {
   const [editOpen, setEditOpen] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
 
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
   const user = data?.user;
 
   const handleRemoveWebAccess = async () => {
@@ -92,12 +95,14 @@ export default function UserDetailPage() {
   }
 
   const handleDelete = async () => {
+    setDeleteLoading(true);
     try {
       await requestDeleteUser(user_id);
       enqueueSnackbar("User deleted", { variant: "success" });
       router.push(PAGES.STAFF.USERS.HOME);
     } catch {
       enqueueSnackbar("Failed to delete user", { variant: "error" });
+      setDeleteLoading(false);
     }
   };
   return (
@@ -149,6 +154,41 @@ export default function UserDetailPage() {
                 disabled={promoting}
               >
                 Confirm
+              </Button>
+            </Box>
+          </Box>
+        </Dialog>
+        <Dialog
+          open={confirmDeleteOpen}
+          onClose={() => setConfirmDeleteOpen(false)}
+        >
+          <DialogTitle>Delete User</DialogTitle>
+          <Box sx={{ p: 3, pt: 0 }}>
+            <Typography gutterBottom>
+              Are you sure you want to delete {user.first_name} {user.last_name}
+              ? This cannot be undone.
+            </Typography>
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: 2,
+                mt: 2,
+              }}
+            >
+              <Button
+                onClick={() => setConfirmDeleteOpen(false)}
+                disabled={deleteLoading}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="contained"
+                color="error"
+                onClick={handleDelete}
+                disabled={deleteLoading}
+              >
+                {deleteLoading ? "Deleting..." : "Delete"}
               </Button>
             </Box>
           </Box>
@@ -240,7 +280,7 @@ export default function UserDetailPage() {
                   variant="outlined"
                   size="small"
                   onClick={() => {
-                    handleDelete();
+                    setConfirmDeleteOpen(true);
                   }}
                   disabled={
                     user.auth_id !== null || user.Transaction.length > 0

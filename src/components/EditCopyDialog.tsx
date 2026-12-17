@@ -8,6 +8,7 @@ import {
   Button,
   Autocomplete,
   Box,
+  Typography,
 } from "@mui/material";
 import { enqueueSnackbar } from "notistack";
 import { useEffect, useState } from "react";
@@ -50,6 +51,7 @@ export const EditCopyDialog = ({
 }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [location, setLocation] = useState(initialValues.location);
   const [condition, setCondition] = useState(initialValues.condition);
@@ -100,11 +102,20 @@ export const EditCopyDialog = ({
         await archiveCopyRequest(copy_id);
         handleClose();
         await mutateBook();
-        enqueueSnackbar("Copy archived successfully", { variant: "success" });
+        enqueueSnackbar(
+          archived
+            ? "Copy unarchived successfully"
+            : "Copy archived successfully",
+          { variant: "success" },
+        );
       } catch (err: unknown) {
         const msg = (err as { response?: { data?: { message?: string } } })
           ?.response?.data?.message;
-        enqueueSnackbar(msg ?? "Failed to archive copy", { variant: "error" });
+        enqueueSnackbar(
+          msg ??
+            (archived ? "Failed to unarchive copy" : "Failed to archive copy"),
+          { variant: "error" },
+        );
       } finally {
         setIsDeleting(false);
       }
@@ -112,6 +123,7 @@ export const EditCopyDialog = ({
       setIsDeleting(true);
       try {
         await deleteCopyRequest(copy_id);
+        setConfirmDeleteOpen(false);
         handleClose();
         await mutateBook();
         enqueueSnackbar("Copy deleted successfully", { variant: "success" });
@@ -126,79 +138,120 @@ export const EditCopyDialog = ({
   };
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
-      <DialogTitle>Edit Copy</DialogTitle>
-      <DialogContent>
-        {error && (
-          <Alert severity="error" sx={{ mb: 2 }}>
-            {error}
-          </Alert>
-        )}
-        <Autocomplete
-          options={["Library", "Storage"]}
-          value={location}
-          onChange={(_e, value) => setLocation(value || "")}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label="Location"
-              margin="normal"
-              fullWidth
-              onChange={(e) => setLocation(e.target.value)}
-            />
+    <>
+      <Dialog
+        open={confirmDeleteOpen}
+        onClose={() => setConfirmDeleteOpen(false)}
+      >
+        <DialogTitle>Delete Copy</DialogTitle>
+        <Box sx={{ p: 3, pt: 0 }}>
+          <Typography gutterBottom>
+            Are you sure you want to delete this copy? This cannot be undone.
+          </Typography>
+          <Box
+            sx={{ display: "flex", justifyContent: "flex-end", gap: 2, mt: 2 }}
+          >
+            <Button
+              onClick={() => setConfirmDeleteOpen(false)}
+              disabled={isDeleting}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="contained"
+              color="error"
+              onClick={handleDeleteArchive}
+              disabled={isDeleting}
+            >
+              {isDeleting ? "Deleting..." : "Delete"}
+            </Button>
+          </Box>
+        </Box>
+      </Dialog>
+      <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
+        <DialogTitle>Edit Copy</DialogTitle>
+        <DialogContent>
+          {error && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {error}
+            </Alert>
           )}
-          freeSolo
-        />
-        <Autocomplete
-          options={["Like New", "Good", "Poor"]}
-          value={condition}
-          onChange={(_e, newValue) => setCondition(newValue || "")}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label="Condition"
-              margin="normal"
-              fullWidth
-              onChange={(e) => setCondition(e.target.value)}
-            />
-          )}
-          freeSolo
-        />
-        <TextField
-          label="Notes"
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          fullWidth
-          margin="normal"
-          multiline
-          rows={3}
-        />
-      </DialogContent>
+          <Autocomplete
+            options={["Library", "Storage"]}
+            value={location}
+            onChange={(_e, value) => setLocation(value || "")}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="Location"
+                margin="normal"
+                fullWidth
+                onChange={(e) => setLocation(e.target.value)}
+              />
+            )}
+            freeSolo
+          />
+          <Autocomplete
+            options={["Like New", "Good", "Poor"]}
+            value={condition}
+            onChange={(_e, newValue) => setCondition(newValue || "")}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="Condition"
+                margin="normal"
+                fullWidth
+                onChange={(e) => setCondition(e.target.value)}
+              />
+            )}
+            freeSolo
+          />
+          <TextField
+            label="Notes"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            fullWidth
+            margin="normal"
+            multiline
+            rows={3}
+          />
+        </DialogContent>
 
-      <DialogActions sx={{ display: "flex", justifyContent: "space-between" }}>
-        <Box>
-          <Button
-            variant="contained"
-            onClick={handleDeleteArchive}
-            disabled={isDeleting || isSubmitting || !available}
-            color="error"
-          >
-            {has_transactions ? (archived ? "Unarchive" : "Archive") : "Delete"}
-          </Button>
-        </Box>
-        <Box sx={{ gap: 1 }}>
-          <Button onClick={handleClose} disabled={isSubmitting}>
-            Cancel
-          </Button>
-          <Button
-            variant="contained"
-            onClick={handleEditCopy}
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? "Saving..." : "Save"}
-          </Button>
-        </Box>
-      </DialogActions>
-    </Dialog>
+        <DialogActions
+          sx={{ display: "flex", justifyContent: "space-between" }}
+        >
+          <Box>
+            <Button
+              variant="contained"
+              onClick={() =>
+                has_transactions
+                  ? handleDeleteArchive()
+                  : setConfirmDeleteOpen(true)
+              }
+              disabled={isDeleting || isSubmitting || !available}
+              color="error"
+            >
+              {has_transactions
+                ? archived
+                  ? "Unarchive"
+                  : "Archive"
+                : "Delete"}
+            </Button>
+          </Box>
+          <Box sx={{ gap: 1 }}>
+            <Button onClick={handleClose} disabled={isSubmitting}>
+              Cancel
+            </Button>
+            <Button
+              variant="contained"
+              onClick={handleEditCopy}
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Saving..." : "Save"}
+            </Button>
+          </Box>
+        </DialogActions>
+      </Dialog>
+    </>
   );
 };

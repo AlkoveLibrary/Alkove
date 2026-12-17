@@ -1,4 +1,5 @@
 import { EMAIL_REGEX } from "config/config";
+import { ROLE_IDS } from "constants/roles";
 import { object, string, array } from "yup";
 
 export const createUserSchema = object({
@@ -10,7 +11,13 @@ export const createUserSchema = object({
     .optional(),
 });
 
-export const updateUserSchema = createUserSchema;
+export const updateUserSchema = createUserSchema.shape({
+  email: string()
+    .email("Email must be a valid email address")
+    .matches(EMAIL_REGEX, "Email must be a valid email address")
+    .nullable()
+    .optional(),
+});
 
 export const adminCreateUserSchema = object({
   first_name: string().required("First name is required"),
@@ -22,7 +29,18 @@ export const adminCreateUserSchema = object({
   role_id: string().required("Role is required"),
 });
 
-export const adminUpdateUserSchema = adminCreateUserSchema;
+export const adminUpdateUserSchema = adminCreateUserSchema.shape({
+  email: string()
+    .email("Email must be a valid email address")
+    .matches(EMAIL_REGEX, "Email must be a valid email address")
+    .nullable()
+    .optional()
+    .when("role_id", {
+      is: ROLE_IDS.USER,
+      otherwise: (schema) =>
+        schema.required("Email is required for non-user roles"),
+    }),
+});
 
 export const bulkCreateUserSchema = object({
   users: array()
